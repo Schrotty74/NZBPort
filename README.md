@@ -100,3 +100,7 @@ Internal target names remain `NZBRelay`; the displayed app name is NZBPort. Sett
 ## License
 
 GNU General Public License version 3. See [LICENSE](LICENSE).
+
+## Repo activity
+
+![Alt](https://repobeats.axiom.co/api/embed/28f17915e2a90ed584cebfdb8cda36dd90cff4ee.svg "Repobeats analytics image")

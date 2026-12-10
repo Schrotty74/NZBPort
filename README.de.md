@@ -100,3 +100,7 @@ Die internen Targets heißen weiterhin `NZBRelay`; der sichtbare App-Name lautet
 ## Lizenz
 
 GNU General Public License Version 3. Siehe [LICENSE](LICENSE).
+
+## Repo activity
+
+![Alt](https://repobeats.axiom.co/api/embed/28f17915e2a90ed584cebfdb8cda36dd90cff4ee.svg "Repobeats analytics image")
