@@ -1,6 +1,6 @@
 # NZBPort features
 
-[Back to the README](../README.md) · [Deutsch](FEATURES.de.md)
+[Back to the README](../README.md) · [User Guide (PDF)](NZBPort-1.0-User-Guide-EN.pdf) · [Deutsch](FEATURES.de.md)
 
 ## Open links and files
 
@@ -90,4 +90,4 @@
 
 NZBIndex results with multiple distinct collection IDs are rejected by that provider; the fallback then continues. The HTML providers use the first supported result in their response. Search results are not a guarantee of the content or its availability. NZBPort does not manage Usenet accounts.
 
-Videothek is available from 0.2.6. Videothek approved both the Mac app and the iOS userscript. The latest authenticated test returned API code 500, so search and NZB retrieval remain unverified.
+Videothek approved both the Mac app and the iPhone userscript. The earlier authenticated test returned API code 500. A successful live search and NZB retrieval have yet to be confirmed.

@@ -2,7 +2,7 @@
 
 [Deutsch](README.de.md)
 
-Open [NZBPort.user.js](https://raw.githubusercontent.com/Schrotty74/NZBPort/main/Userscripts/NZBPort.user.js) in Safari and install it with the Userscripts extension. The script runs independently of the Mac app. If you have a JSON backup from the previous script, you can import it under **Import / Export** in the script settings and save it.
+Download [NZBPort.user.js 0.1.4](https://github.com/Schrotty74/NZBPort/releases/download/v1.0/NZBPort.user.js) from the NZBPort 1.0 release and install it in Safari with the Userscripts extension. The script runs independently of the Mac app. If you have a JSON backup from the previous script, you can import it under **Import / Export** in the script settings and save it.
 
 ## What it does
 

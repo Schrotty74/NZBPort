@@ -1,6 +1,6 @@
 # Funktionen von NZBPort
 
-[Zurück zur README](../README.de.md) · [English](FEATURES.md)
+[Zurück zur README](../README.de.md) · [Handbuch (PDF)](NZBPort-1.0-Handbuch-DE.pdf) · [English](FEATURES.md)
 
 ## Links und Dateien öffnen
 
@@ -90,4 +90,4 @@
 
 Mehrere unterschiedliche Trefferkennungen lehnt der NZBIndex-Provider ab; anschließend geht die Ausweichsuche weiter. Die HTML-Provider verwenden den ersten unterstützten Treffer ihrer Antwort. Suchtreffer garantieren weder Inhalt noch Verfügbarkeit. NZBPort verwaltet keine Usenet-Zugänge.
 
-Videothek ist ab 0.2.6 verfügbar. Der Anbieter hat Mac-App und iOS-Userscript freigegeben. Der letzte Test mit API-Key lieferte Fehlercode 500. Eine erfolgreiche Suche und der NZB-Abruf stehen noch aus.
+Videothek hat die Mac-App und das iPhone-Userscript freigegeben. Ein früherer Test mit API-Key lieferte Fehlercode 500. Ein erfolgreicher Live-Test für Suche und NZB-Abruf steht noch aus.

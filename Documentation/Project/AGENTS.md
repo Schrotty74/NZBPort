@@ -15,7 +15,7 @@
 - SwiftUI und AppKit verwenden. Oberfläche, Themes, Lokalisierung, Suchdienste und SABnzbd-Kommunikation modular halten.
 - Native Liquid-Glass-Bedienelemente, Systemdarstellung und manuelle Hell-/Dunkelwahl erhalten. Die Titelleiste darf nicht wieder unbeabsichtigt transparent werden.
 - App-Code ist eine eigenständige Swift-Implementierung. Keine fremden Userscripts einbetten oder ausführen. Apple-Systemframeworks werden verwendet; externe Paketabhängigkeiten bestehen derzeit nicht.
-- Ein vollständiger eigener Usenet-Downloader wurde nur besprochen und ist nicht beauftragt.
+- Der eigenständige Usenet-Downloader wird im separaten Projekt [NZBPort Downloader](https://github.com/Schrotty74/NZBPort-Downloader) entwickelt. In diesem Repository bleibt SABnzbd für Download und Nachbearbeitung zuständig.
 
 ## Links, Kategorien und Downloads
 
@@ -45,7 +45,7 @@
 - Ohne ausdrücklichen Auftrag keine Commits, Pushes, Tags, Releases, Branchwechsel oder Zusammenführungen. Ein lokaler Build ist keine Upload-Freigabe.
 - Veröffentlichungsziel: https://github.com/Schrotty74/NZBPort . Derzeit besteht nur `main`; keine Dev-/Beta-/Final-Branchstruktur anderer Apps übernehmen.
 - Bei beauftragter Veröffentlichung bereinigte Quellen, baurelevante Ressourcen, Tests und öffentliche Dokumentation gezielt auswählen. Private `Documentation`-Inhalte werden durch die vier erlaubten Projektdateien nicht freigegeben.
-- Beauftragte Downloadpakete als DMG mit Applications-Verknüpfung sowie ZIP bereitstellen; Signatur, Paketinhalt und Prüfsummen prüfen. Keine lokalen Einstellungen verpacken.
+- Beauftragte Downloadpakete als DMG mit Applications-Verknüpfung sowie ZIP bereitstellen. Das aktuelle iPhone-Userscript separat als `NZBPort.user.js` an das Release anhängen. App-Signatur, Paketinhalt und Prüfsummen prüfen und das veröffentlichte Script mit dem Release-Quellstand vergleichen. Keine lokalen Einstellungen verpacken.
 - Sobald die veröffentlichten Downloadpakete samt Prüfsummen auf GitHub geprüft sind, den jeweiligen lokalen Versionsordner unter `Build/Release` in den Papierkorb legen. `Build/NZBPort.app` und die App-Kopie auf MacSoftware unter Download bleiben verfügbar.
 - Öffentliche Beschreibung standardmäßig Englisch, zusätzlich Deutsch, gegenseitig verlinkt. Funktionen als Feature-Liste dokumentieren. Gatekeeper-Hinweis erhalten; Ad-hoc-Signierung nicht als Apple-Notarisierung darstellen.
 - Nach App-Änderungen die gebaute App auch in die vom Nutzer festgelegte Kopie auf MacSoftware unter Download übernehmen; das bestätigte Ziel steht in PROJECT_CONTEXT.md. Kopie und Signatur prüfen und einen Link zur gebauten App liefern. Selbst geöffnete Apps und Computersteuerung nach Abschluss beenden.

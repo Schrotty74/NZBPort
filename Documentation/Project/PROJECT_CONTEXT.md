@@ -7,39 +7,29 @@ Stand: 13. Dezember 2026.
 - Repository: https://github.com/Schrotty74/NZBPort
 - Projektpfade beziehen sich auf den Repository-Root; der lokale Ordner trägt historisch den Namen `NZBRelay`.
 - `main` ist der einzige Entwicklungs- und Veröffentlichungsbranch. Lokale Dev-Builds und GitHub-Releases werden über den Build- und Veröffentlichungsablauf getrennt.
-- Release-Stand: 1.0, Build 15. Die Downloadpakete verwenden die öffentliche Bundle-ID.
+- [Release 1.0, Build 15](https://github.com/Schrotty74/NZBPort/releases/tag/v1.0) ist die aktuelle Finalversion. GitHub bietet DMG, ZIP, SHA-256-Prüfsummen und das separate iPhone-Userscript 0.1.4 an. Die App-Pakete verwenden die öffentliche Bundle-ID.
 - Root-`AGENTS.md` verweist auf die vier vollständigen Dateien unter `Documentation/Project/`; alle fünf sind auf GitHub enthalten.
 
 ## Produkt
 
-NZBPort öffnet NZBlnk-Links und NZB-Dateien und übergibt sie an SABnzbd. Die Kategorie wird manuell gewählt oder auf Wunsch aus dem Titel erkannt. Die App bleibt in der Menüleiste. SABnzbd übernimmt den Usenet-Download, die Reparatur und das Entpacken. Ein eigener NNTP-Downloader ist als mögliche Erweiterung dokumentiert.
+NZBPort öffnet NZBlnk-Links und NZB-Dateien und übergibt sie an SABnzbd. Die Kategorie wird manuell gewählt oder auf Wunsch aus dem Titel erkannt. Die App bleibt in der Menüleiste. SABnzbd übernimmt den Usenet-Download, die Reparatur und das Entpacken. Der eigenständige [NZBPort Downloader](https://github.com/Schrotty74/NZBPort-Downloader) ist ein separates Projekt mit eigenem Repository.
 
 Die App ist in Swift 6 mit SwiftUI und AppKit geschrieben. Mindestversion ist macOS 26; die vorhandenen Pakete sind für Apple Silicon. Das Projekt verwendet Apple-Systemframeworks und keine externen Swift-Paketabhängigkeiten. Lizenz: GPLv3, siehe `LICENSE`.
 
 ## Vorhandene Funktionen
 
-- NZBlnk-Registrierung, Zwischenablage und mehrere wartende Aufträge.
-- Eigenständige Link-Auswertung und serielle Suche über NZBIndex, NZBKing und BinSearch. NZBIndex nutzt seine öffentliche API ohne zusätzlichen Such-Key.
-- Seit 0.2.4 kann NZBPort nach den öffentlichen Suchdiensten bei Treasure Maps und danach bei NewzBay nach dem Releasetitel suchen. Beide Anbieter haben ein eigenes optionales API-Key-Feld. NZBPort übernimmt einen eindeutigen Treffer mit passendem Titel.
-- Übernahme von Titel und optionalem Archivpasswort an SABnzbd.
-- Kategorien beim Start, beim Öffnen eines Auftrags und manuell laden; Fehler anzeigen. Lokal ausblenden und wiederherstellen.
-- Deutsch, Englisch und System-Sprachwahl; Standard, Coffee, Elfenbein und Minze; separate Hell-/Dunkel- und Transparenzeinstellungen.
-- Native Liquid-Glass-Bedienelemente und eigenes Icon-Composer-Icon mit Systemdarstellungen.
-- Autostart über macOS-Anmeldeobjekte und About-Links zu GitHub und Portfolio.
+- NZBlnk-Registrierung, Zwischenablage, Dateiimport per Dialog, Finder oder Drag-and-drop sowie eine Liste wartender Eingänge. NZB-Dateien sind auf 16 MiB pro Datei und 64 MiB für gleichzeitig gehaltene Auftragsdaten begrenzt.
+- Zehn Suchdienste einschließlich Easynews mit Schaltern, Reihenfolge und Einzeltests. NZBPort prüft abgerufene NZBs und versucht den nächsten Anbieter, wenn der Abruf oder die Prüfung fehlschlägt. Beim lokalen Speichern aus einem NZBlnk übernimmt die App das Archivpasswort in die NZB-Metadaten.
+- Eigene Kategorienansicht mit Aktualisieren, Hinzufügen und bestätigtem Löschen in SABnzbd. Favoriten, Sortierung und Sichtbarkeit gelten lokal. Für Filme, Serien, Spiele und sonstige Titel lassen sich Zielkategorien und eigene Titelregeln hinterlegen. `UHDBD` zählt als Filmmerkmal.
+- Priorität oder pausierte Übergabe vor dem Senden wählen. Automatische NZBlnk-Übergaben laufen im Hintergrund. Bei Bedarf öffnet sich die Kategorieauswahl oder die Fehlermeldung. Ein unklarer Sendefehler löst keinen zweiten Auftrag aus. NZBPort warnt vor erkannten Wiederholungsversuchen innerhalb von zehn Minuten anhand von Hashes im Arbeitsspeicher.
+- Überwachter Downloadordner für neu eingetroffene NZB-Dateien. Nach bestätigter Übergabe verschiebt NZBPort das unveränderte Original in den Papierkorb.
+- Downloadübersicht mit Fortschritt, Geschwindigkeit, Restgröße, Restzeit, Verlauf und Pause/Fortsetzen für einzelne Aufträge oder die Warteschlange. Solange die Übersicht offen ist oder Mitteilungen aktiv sind, wartet NZBPort nach einer Statusabfrage zwei Sekunden bis zum nächsten Abruf. Der Kurzstatus erscheint im Menüleistensymbol.
+- Optionale macOS-Mitteilungen für Abschlüsse und Fehler. Bereits vorhandener Verlauf löst beim ersten Abruf keine Sammelmeldung aus. Entpacken gilt noch nicht als Abschluss.
+- JSON-Sicherung mit Export, Importvorschau und Zurücksetzen. Die Sicherung enthält gespeicherte Zugangsdaten im Klartext.
+- Deutsch, Englisch und System-Sprachwahl, vier Farbthemen, Hell-/Dunkelmodus und Fensterhintergrund. Die App verwendet native Liquid-Glass-Bedienelemente und ein Icon-Composer-Symbol.
+- Autostart über macOS-Anmeldeobjekte, Öffnen von SABnzbd im Browser ohne API-Key in der Adresse und manuelle GitHub-Updateprüfung mit optionalen Vorabversionen.
 
-Zusätzlich in der veröffentlichten Testversion 0.2:
-
-- NZB-Dateien über Dateiauswahl, Öffnen mit und Drag-and-drop; maximal 16 MiB pro Datei und 64 MiB für gleichzeitig gehaltene Auftragsdaten.
-- Priorität oder pausierte Übergabe vor dem Senden wählen.
-- Kategorien als Favoriten markieren und deren Reihenfolge ändern.
-- Kategorienbereich in den Verbindungseinstellungen auf- und zuklappen; anfangs geöffnet. Der Klappzustand wird nur im Zustand der Ansicht gehalten.
-- Gleich große Hauptbuttons für Dateiauswahl und Zwischenablage.
-- Downloadübersicht mit Fortschritt, Geschwindigkeit, Restgröße, Restzeit, Verlauf und Pause/Fortsetzen für Auftrag oder Warteschlange.
-- Zwei Sekunden Wartezeit zwischen abgeschlossener Statusabfrage und nächstem Abruf, solange Übersicht sichtbar oder Benachrichtigungen aktiv sind. Netzwerklaufzeit kommt hinzu.
-- Optionale macOS-Meldungen für abgeschlossene und fehlgeschlagene Aufträge. Standardmäßig aus; macOS-Freigabe erforderlich. Bestehender Verlauf wird beim ersten Abruf nicht pauschal gemeldet, Entpacken gilt noch nicht als Abschluss.
-- Duplikatwarnung anhand endpointbezogener Hashes für zehn Minuten im Arbeitsspeicher; keine dauerhafte Speicherung von Titeln oder Passwörtern für diese Prüfung.
-- SABnzbd im Browser öffnen, ohne API-Key in der URL.
-- Manuelle GitHub-Updateprüfung, optional mit Vorabversionen; kein automatischer Download oder Installer.
+Die ausführlichen Funktionslisten und PDF-Handbücher liegen unter `docs/`. Die deutsche und englische Startseite verlinken jeweils das passende Handbuch.
 
 ## Architektur und wichtige Dateien
 
@@ -69,12 +59,10 @@ Benötigt werden Xcode mit macOS-26-SDK oder neuer und Icon-Composer-Kompilierun
 
 ## Nachweise und Grenzen
 
-- Vor den letzten kleinen UI-/Intervalländerungen bestanden 45 Core- und 8 App-Tests, zusammen 53. Nachweise liegen lokal unter `Build/Verification/0.1.2/`.
-- Nach der Zwei-Sekunden-Änderung und dem klappbaren Kategorienbereich liefen die jeweiligen App-Builds erfolgreich. Sprachdateien wurden für die Intervalländerung syntaktisch geprüft. Kein neuer vollständiger Testlauf für diese kleinen Änderungen.
-- Der Nutzer bestätigte den vorherigen Funktionsstand grundsätzlich als funktionierend. Das ist keine gesonderte Bestätigung jedes Benachrichtigungs-, Plattform- oder Fehlerfalls.
-- Ein erfolgreicher Build ist kein Nachweis einer UI-Prüfung oder von Tests auf macOS 26 und 27.
-- HTML-Suchdienste können ihre Seiten ändern oder Zugriffe sperren. Keine CAPTCHA- oder Zugangssperrenumgehung.
-- Englische und deutsche README enthalten die Feature-Liste für 0.2, einschließlich Zwei-Sekunden-Abfrage und Warteschlangensteuerung.
+- Für 1.0 bestanden 164 automatisierte Swift-Tests. Für das iPhone-Userscript 0.1.4 wurden die Syntax und die Weitersuche mit simulierten Antworten geprüft. Der Test in Safari auf dem iPhone steht aus.
+- DMG und ZIP wurden entpackt und auf Bundle-ID, Buildnummer, Apple-Silicon-Architektur und Signatur geprüft. Prüfsummen der GitHub-Pakete und der Inhalt des separat hochgeladenen Userscripts wurden abgeglichen.
+- Beide PDF-Handbücher wurden visuell geprüft und liegen bytegleich mit den freigegebenen Fassungen auf GitHub.
+- App-Build und automatisierte Tests ersetzen keine Bedienungsprüfung in der laufenden App oder einen Plattformtest auf macOS 26 und 27. Offene Fälle stehen in `NEXT_STEPS.md`.
 
 ## Änderungsstand 22. Oktober 2026
 
