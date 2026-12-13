@@ -1,6 +1,6 @@
 # NZBPort
 
-[English](README.md) · [Downloads](https://github.com/Schrotty74/NZBPort/releases)
+[English](README.md) · [Handbuch (PDF)](docs/NZBPort-1.0-Handbuch-DE.pdf) · [Downloads](https://github.com/Schrotty74/NZBPort/releases)
 
 > Aktuelle Version: **1.0**. [DMG oder ZIP herunterladen](https://github.com/Schrotty74/NZBPort/releases/tag/v1.0).
 

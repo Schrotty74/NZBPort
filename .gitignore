@@ -30,6 +30,8 @@
 # Screenshots approved for public documentation.
 !/docs/
 /docs/*
+!/docs/NZBPort-1.0-Handbuch-DE.pdf
+!/docs/NZBPort-1.0-User-Guide-EN.pdf
 !/docs/screenshots/
 /docs/screenshots/*
 !/docs/screenshots/nzbport-main.png
