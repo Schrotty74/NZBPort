@@ -14,21 +14,21 @@
 
 - **Fetch categories:** NZBPort reads the current SABnzbd categories at startup, when you open a submission, and on request. The startup check runs in the background.
 - **Find a category:** Filter the category buttons by name before sending.
-- **Automatic category assignment:** In **Categories**, map series, games, movies and other titles to SABnzbd categories. The first matching custom title rule with an available target takes precedence. Otherwise, NZBPort checks release markers. The standalone word “Complete” counts as a series marker even without an episode number. NZBlnk links use their title, and NZB files use their filename.
+- **Automatic category assignment:** In **Categories**, map series, games, movies and other titles to SABnzbd categories. The first matching custom title rule with an available target takes precedence. Otherwise, NZBPort checks release markers. The standalone word “Complete” counts as a series marker even without an episode number. `UHDBD` counts as a movie marker. NZBlnk links use their title, and NZB files use their filename.
 - **Detect and send automatically:** Enable this option in **Categories** to send directly when NZBPort finds a matching visible category. If there is no match, NZBPort opens the category picker. With automatic sending off, a matching category is marked as recommended.
 - **Add a category:** On the dedicated **Categories** page, add a category to SABnzbd.
 - **Delete a category:** Confirm before deleting an existing category in SABnzbd. The default category is protected. Deleting a category changes SABnzbd’s configuration; it does not delete queued jobs or downloaded files.
 - **Local category preferences:** On the **Categories** page, hide or restore categories and pin or reorder favorites. These choices affect only NZBPort. New categories from SABnzbd appear automatically.
 - **Priority:** Choose Low, Normal, High, or Force before sending. Use **Add Paused** to add a job without starting it.
 - **Title and archive password:** NZBPort passes the title and any archive password from the NZBlnk link to SABnzbd with the selected category.
-- **Submission feedback:** After SABnzbd accepts an automatic submission, NZBPort shows the target category for three seconds. It advances to the next waiting submission or closes the window when idle. The app shows connection and submission failures.
+- **Submission feedback:** Automatic NZBlnk submissions run in the background. The window reopens if an error or a decision needs your attention. Automatic NZB file submissions show the target category for three seconds.
 - **Duplicate warning:** NZBPort asks you to confirm repeat attempts detected within ten minutes, including after an uncertain transfer. It keeps only hashes and timestamps for this check in memory. If the outcome is unclear, check the SABnzbd queue before sending again.
 
 ## Search providers
 
 - **Search order:** In **Settings → Connection → Search Services**, reorder providers with the arrow buttons and disable services individually. The same order applies when sending a link to SABnzbd and when saving its NZB. NZBPort skips disabled providers and those missing required credentials.
 - **Test a search service.** Select **Test** in its row. Easynews has a built-in test search. For the other providers, paste a link the service can find. The test checks the downloaded NZB without sending a job to SABnzbd or saving the credentials you entered.
-- **Search results:** The first valid result ends the search. Errors, unmatched titles and ambiguous API results let it continue to the next provider.
+- **Search results:** NZBPort tries the next provider if a result cannot be downloaded or the NZB fails validation. Unmatched titles and ambiguous API results also let the search continue.
 
 | Default position | Provider | Credentials |
 | --- | --- | --- |
@@ -85,7 +85,7 @@
 2. NZBPort parses the search identifier (`h`), title (`t`), optional password (`p`) and repeated group fields (`g`). It accepts percent-encoded text and expands abbreviated `a.b.` groups for NZBIndex.
 3. The app fetches the current SABnzbd categories and applies your local hidden-category choices. You can filter the category buttons by name.
 4. After you select a category, or NZBPort selects one in automatic mode, it searches enabled providers in the configured order. Public providers and Easynews use the search identifier. Newznab providers search by release title.
-5. NZBPort sends SABnzbd the public download URL or the NZB file it retrieved from an indexer, along with the title, category and optional archive password. SABnzbd downloads the Usenet articles.
+5. NZBPort sends the validated NZB file to SABnzbd with the title, category and optional archive password. SABnzbd downloads the Usenet articles.
 6. A confirmed submission closes the window or advances to the next waiting link. An error remains visible in the window. If a submission times out, check the SABnzbd queue before trying again to avoid duplicate jobs.
 
 NZBIndex results with multiple distinct collection IDs are rejected by that provider; the fallback then continues. The HTML providers use the first supported result in their response. Search results are not a guarantee of the content or its availability. NZBPort does not manage Usenet accounts.

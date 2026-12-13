@@ -1,13 +1,13 @@
 # Projektkontext – NZBPort
 
-Stand: 26. November 2026.
+Stand: 13. Dezember 2026.
 
 ## Projekt und Git-Stand
 
 - Repository: https://github.com/Schrotty74/NZBPort
 - Projektpfade beziehen sich auf den Repository-Root; der lokale Ordner trägt historisch den Namen `NZBRelay`.
 - `main` ist der einzige Entwicklungs- und Veröffentlichungsbranch. Lokale Dev-Builds und GitHub-Releases werden über den Build- und Veröffentlichungsablauf getrennt.
-- Release-Stand: 0.2.9, Build 13. Die Downloadpakete verwenden die öffentliche Bundle-ID.
+- Release-Stand: 1.0, Build 15. Die Downloadpakete verwenden die öffentliche Bundle-ID.
 - Root-`AGENTS.md` verweist auf die vier vollständigen Dateien unter `Documentation/Project/`; alle fünf sind auf GitHub enthalten.
 
 ## Produkt
@@ -391,3 +391,22 @@ Alle 162 Swift-Tests bestanden. Ein Layouttest prüfte die Größe beider Abschn
 26. November 2026. Easynews ergänzt die Suchdienstliste. NZBPort verwendet für die Anmeldung Benutzername und Passwort. Die private Mac-Sicherung enthält auch diese Daten. Die Verbindungseinstellungen haben getrennte Ansichten für SABnzbd und Suchdienste. Suchdienste lassen sich einzeln testen. Der Test lädt die NZB zur Prüfung, ohne einen Auftrag an SABnzbd zu senden.
 
 Alle 162 Swift-Tests bestanden. Der Release-Suchcode hat nach Anmeldung bei Easynews eine gültige Test-NZB geladen. Der Nutzer hatte die Easynews-Übergabe, den Suchdienst-Test und die kompaktere Ansicht zuvor in der laufenden lokalen App bestätigt. DMG und ZIP wurden auf Signaturen, Paketinhalt, öffentliche Bundle-ID und Apple-Silicon-Architektur geprüft. Das separate iPhone-Userscript steht weiterhin auf 0.1.3 und hat die Syntaxprüfung bestanden. Die Release-App wurde für die Paketprüfung nicht gestartet.
+
+
+## Automatische NZBlnk-Übergabe im Hintergrund
+
+28. November 2026. Erkennt NZBPort bei einem NZBlnk eine passende Kategorie für die automatische Übergabe, wird das Fenster vor der Suche ausgeblendet. Die App sucht und sendet im Hintergrund. Bei erfolgreicher Übergabe bleibt das Fenster geschlossen. Fehler und notwendige Entscheidungen öffnen es wieder. Automatisch verarbeitete NZB-Dateien zeigen weiterhin die kurze Bestätigung.
+
+Alle 163 Swift-Tests bestanden. Simulierte Abläufe prüfen das Ausblenden vor der Suche, das Wiedereinblenden bei Such- und Versandfehlern sowie den Wechsel zum nächsten Link mit manueller Kategorieauswahl. Der lokale Build und die identische MacSoftware-Kopie wurden signaturgeprüft. Die laufende App wurde nicht neu gestartet.
+
+## Lokaler Build 14
+
+13. Dezember 2026. NZBPort lädt und prüft die NZB eines Suchtreffers vor der Übergabe an SABnzbd. Schlägt der Abruf fehl oder enthält die Datei keine Usenet-Artikel, versucht NZBPort den nächsten aktivierten Suchdienst in der gespeicherten Reihenfolge. Das gilt auch beim Speichern einer NZB. Eine unklare Antwort von SABnzbd löst weiterhin keine zweite Übergabe aus. Die Filmerkennung berücksichtigt jetzt auch `UHDBD`.
+
+Alle 164 automatisierten Swift-Tests bestanden. Simulierte Antworten belegten die Weitersuche nach einer HTML-Fehlerseite und einer NZB ohne Artikel. Bei einer separaten öffentlichen Suche lieferte NZBIndex eine NZB mit 4.303 Artikeln. Die Signaturen und der identische Inhalt des lokalen Builds und der MacSoftware-Kopie wurden geprüft. Die App wurde nicht neu gestartet. Eine echte SABnzbd-Übergabe wurde für diesen Build nicht ausgelöst.
+
+## Version 1.0, Build 15
+
+13. Dezember 2026. Die erste Finalversion enthält die automatische NZBlnk-Übergabe im Hintergrund, die Weitersuche nach einem fehlgeschlagenen oder ungültigen NZB-Abruf und `UHDBD` als Filmmerkmal. Das separate iPhone-Userscript 0.1.4 übernimmt die beiden Such- und Erkennungsänderungen.
+
+Alle 164 automatisierten Swift-Tests bestanden. Die JavaScript-Syntax und der Ablauf mit simulierten Antworten wurden für das Userscript geprüft. DMG und ZIP enthalten dieselbe ad hoc signierte App für Apple Silicon ab macOS 26. Die Prüfung umfasste auch die öffentliche Bundle-ID, den Applications-Link und die SHA-256-Prüfsummen. Die lokale App und ihre identische MacSoftware-Kopie behalten die bisherige lokale Bundle-ID. Die laufende App wurde nicht neu gestartet. Der Test des Userscripts in Safari auf dem iPhone steht aus.

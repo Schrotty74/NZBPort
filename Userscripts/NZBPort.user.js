@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NZBPort
 // @namespace    https://github.com/Schrotty74/NZBPort
-// @version      0.1.3
+// @version      0.1.4
 // @description  Resolve NZBlnk links and save NZBs or submit them to SABnzbd.
 // @author       Schrotty74
 // @match        http://*/*
@@ -171,13 +171,13 @@
         target.pathname === '/api' &&
         (options.method || 'GET') === 'GET'
       )
-        headers['User-Agent'] = 'NZBPort/nzb-load/0.1.3 (NZB link search; iOS Userscripts)';
+        headers['User-Agent'] = 'NZBPort/nzb-load/0.1.4 (NZB link search; iOS Userscripts)';
       if (
         target.origin === 'https://nzbfinder.ws' &&
         target.pathname === '/api' &&
         (options.method || 'GET') === 'GET'
       )
-        headers['User-Agent'] = 'NZBPort/0.1.3 (NZB link search; iOS Userscripts)';
+        headers['User-Agent'] = 'NZBPort/0.1.4 (NZB link search; iOS Userscripts)';
       const handleError = (r) => (Number(r?.status) >= 400 ? receive(r) : fail());
       const args = {
         method: options.method || 'GET',
@@ -205,7 +205,20 @@
     });
   }
   function xml(text, limit=2097152){if(text.length>limit||/<!ENTITY\b/i.test(text))throw Error('Ungültige XML-Antwort');const doc=new DOMParser().parseFromString(text,'application/xml');if(doc.querySelector('parsererror'))throw Error('Ungültiges XML');return doc;}
-  function nzb(text){const root=xml(text,16777216).documentElement;if(root.localName!=='nzb'||!root.getElementsByTagNameNS('*','file').length)throw Error('Keine gültige NZB-Datei');return text.replace(/(<\?xml[^?]*encoding\s*=\s*)["'][^"']+["']/i,'$1"UTF-8"');}
+  function nzb(text) {
+    const root = xml(text, 16777216).documentElement;
+    if (root.localName !== 'nzb')
+      throw Error('Keine gültige NZB-Datei');
+    for (const article of root.getElementsByTagNameNS('*', 'segment')) {
+      const segments = article.parentElement;
+      const file = segments?.parentElement;
+      if (segments?.localName === 'segments' && file?.localName === 'file' &&
+          file.parentElement === root && article.textContent.trim()) {
+        return text.replace(/(<\?xml[^?]*encoding\s*=\s*)["'][^"']+["']/i, '$1"UTF-8"');
+      }
+    }
+    throw Error('Keine gültige NZB-Datei');
+  }
   function parseLink(raw){if(!/^nzblnk:\?/i.test(raw))throw Error('Ungültiger NZBlnk-Link');const p=new URLSearchParams(raw.slice(raw.indexOf('?')+1));const h=p.get('h')?.trim();if(!h)throw Error('Suchkennung fehlt');return {header:h,title:p.get('t')||'',password:p.get('p')||''};}
   const normalize=s=>s.toLowerCase().replace(/[._\s]+/g,' ').trim();
   async function publicSearch(which, link){
@@ -243,7 +256,7 @@
       await request(url, {
         headers: {
           Accept: 'application/rss+xml, application/xml, text/xml',
-          'User-Agent': 'NZBPort/0.1.3',
+          'User-Agent': 'NZBPort/0.1.4',
         },
       }),
     );
@@ -276,7 +289,7 @@
     const raw=link.title||link.header;
     const game=/(?:^|[^a-z0-9])(?:ps[345]|psvita|xbox(?:[ ._-]+(?:360|one|series[ ._-]*[xs]))?|nintendo[ ._-]+switch|pc[ ._-]+game|fitgirl|dodi[ ._-]+repack|tenoke|skidrow|razor1911|flt|gog)(?=$|[^a-z0-9])/i.test(raw) || /(?:^|[^a-z0-9])early[ ._-]+access(?=$|[^a-z0-9])/i.test(raw) || /(?:^|[ ._-])(?:elamigos|tinyhell|rune|doge|voices38)\s*$/i.test(raw);
     const series=/(?:^|[^a-z0-9])(?:s\d{1,3}(?:e\d{1,3})*|\d{1,2}x\d{2,3})(?=$|[^a-z0-9])/i.test(raw);
-    const movie=/(?:^|[^a-z0-9])(?:blu[ ._-]?ray|b[dr]rip|bdr|web(?:[ ._-]?(?:dl|rip))?|remux|hdtv|dvd[ ._-]?rip|uhd[ ._-]?blu[ ._-]?ray)(?=$|[^a-z0-9])/i.test(raw);
+    const movie=/(?:^|[^a-z0-9])(?:blu[ ._-]?ray|b[dr]rip|bdr|web(?:[ ._-]?(?:dl|rip))?|remux|hdtv|dvd[ ._-]?rip|uhd[ ._-]?(?:bd|blu[ ._-]?ray))(?=$|[^a-z0-9])/i.test(raw);
     const complete=/(?:^|[^\p{L}\p{N}])complete(?=$|[^\p{L}\p{N}])/iu.test(raw);
     const target=complete?settings.auto_series:game?settings.auto_games:series?settings.auto_series:movie?settings.auto_movies:settings.auto_misc;
     return valid(target)?target:undefined;
@@ -287,40 +300,32 @@
   function saveFile(content,name,type){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
   async function submit(found, link, cat) {
     const fields = {
-      mode: found.private ? 'addfile' : 'addurl',
+      mode: 'addfile',
       output: 'json',
       apikey: config.sab_api_key,
       cat,
       nzbname: link.title || link.header,
     };
     if (link.password) fields.password = link.password;
-    let body, contentType;
-    if (found.private) {
-      const payload = await obtainNZB(found);
-      const boundary =
-        'NZBPort' +
-        Array.from(crypto.getRandomValues(new Uint8Array(16)), (x) =>
-          x.toString(16).padStart(2, '0'),
-        ).join('');
-      const parts = [];
-      for (const [key, value] of Object.entries(fields))
-        parts.push(
-          `--${boundary}\r\nContent-Disposition: form-data; name="${key}"\r\n\r\n${value}\r\n`,
-        );
+    const payload = await obtainNZB(found);
+    const boundary =
+      'NZBPort' +
+      Array.from(crypto.getRandomValues(new Uint8Array(16)), (x) =>
+        x.toString(16).padStart(2, '0'),
+      ).join('');
+    const parts = [];
+    for (const [key, value] of Object.entries(fields))
       parts.push(
-        `--${boundary}\r\nContent-Disposition: form-data; name="name"; filename="${filename(link)}"\r\nContent-Type: application/x-nzb\r\n\r\n${payload}\r\n--${boundary}--\r\n`,
+        `--${boundary}\r\nContent-Disposition: form-data; name="${key}"\r\n\r\n${value}\r\n`,
       );
-      body = parts.join('');
-      contentType = 'multipart/form-data; boundary=' + boundary;
-    } else {
-      body = new URLSearchParams({ ...fields, name: found.url.href }).toString();
-      contentType = 'application/x-www-form-urlencoded';
-    }
+    parts.push(
+      `--${boundary}\r\nContent-Disposition: form-data; name="name"; filename="${filename(link)}"\r\nContent-Type: application/x-nzb\r\n\r\n${payload}\r\n--${boundary}--\r\n`,
+    );
     const result = JSON.parse(
       await request(endpoint(), {
         method: 'POST',
-        body,
-        headers: { 'Content-Type': contentType, Accept: 'application/json' },
+        body: parts.join(''),
+        headers: { 'Content-Type': 'multipart/form-data; boundary=' + boundary, Accept: 'application/json' },
       }),
     );
     if (result.status !== true) throw Error('SABnzbd hat den Auftrag nicht bestätigt');
@@ -580,8 +585,8 @@
   async function obtainNZB(found){
     if(found.read) return found.read();
     const headers={Accept:'application/x-nzb, application/xml, text/xml'};
-    if(found.url.hostname==='nzbfinder.ws') headers['User-Agent']='NZBPort/0.1.3 (NZB link search; iOS Userscripts)';
-    return nzb(await request(found.url,{headers,allowSlugDownload:found.private&&found.url.hostname==='drunkenslug.com'}));
+    if(found.url.hostname==='nzbfinder.ws') headers['User-Agent']='NZBPort/0.1.4 (NZB link search; iOS Userscripts)';
+    return nzb(await request(found.url,{headers,allowSlugDownload:found.url.hostname==='drunkenslug.com'}));
   }
   async function download(found,link){saveFile(await obtainNZB(found),filename(link),'application/x-nzb');}
   function choose(found,link){
@@ -654,28 +659,28 @@
         ...['NZBIndex', 'NZBKing', 'BinSearch'].map((name) => ({
           name,
           run: () => publicSearch(name, link),
-          private: false,
         })),
         ...providers
           .filter((p) => config[p[1]])
-          .map((p) => ({ name: p[0], run: () => privateSearch(p, link), private: true })),
+          .map((p) => ({ name: p[0], run: () => privateSearch(p, link) })),
       ];
       const orderedJobs=config.indexer_order.filter(name=>!config.indexer_disabled.includes(name)).map(name=>jobs.find(job=>job.name===name)).filter(Boolean);
       if(!orderedJobs.length){say(progress,'Keine aktiven oder konfigurierten Indexer.');return;}
       for (const job of orderedJobs) {
-        if (!panel) return;
+        if (!progress.isConnected) return;
         say(progress, 'Suche bei ' + job.name + ' …');
         try {
           const url = await job.run();
           if (url) {
-            found = { url, private: job.private };
+            const payload = await obtainNZB({ url });
+            found = { read: () => payload };
             break;
           }
         } catch (e) {
-          say(progress, e.message);
+          say(progress, job.name + ': ' + e.message);
         }
       }
-      if (!panel) return;
+      if (!progress.isConnected) return;
       if (!found) {
         say(progress, 'Keine passende NZB gefunden.');
         return;
@@ -703,7 +708,7 @@
   }
   function pageSource(entry){
     let pending;
-    return {url:entry.url,private:true,read(){
+    return {read(){
       if(!pending) pending=(async()=>{
         const response=await fetch(entry.url.href,{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/x-nzb, application/xml, text/xml'}});
         const destination=safeURL(response.url,entry.url.origin);

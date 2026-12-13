@@ -35,13 +35,31 @@ private actor SearchTransport: HTTPTransport {
     #expect(preferences.order.count == IndexerPreferences.Indexer.allCases.count)
     #expect(preferences.disabled == [.nzbIndex])
 
-    let transport = SearchTransport(["<rss><channel></channel></rss>", "<a href='/nzb:fixture/'>NZB</a>", "<nzb/>"])
+    let transport = SearchTransport(["<rss><channel></channel></rss>", "<a href='/nzb:fixture/'>NZB</a>", "<nzb><file><segments><segment number=\"1\" bytes=\"1\">fixture@example.invalid</segment></segments></file></nzb>"])
     let client = NewznabClient(apiKey: "test-only-key", service: .newzBay, transport: transport)
     let resolver = NZBResolver(transport: transport, newznabClients: [client], preferences: preferences)
     let link = try NZBLink("nzblnk:?h=fixture&t=Fixture")
     let file = try await resolver.fileForExport(link)
-    #expect(file.data == Data("<nzb/>".utf8))
+    #expect(file.data == Data("<nzb><file><segments><segment number=\"1\" bytes=\"1\">fixture@example.invalid</segment></segments></file></nzb>".utf8))
     #expect(await transport.requests().map { $0.url?.host } == ["newzbay.cc", "www.nzbking.com", "www.nzbking.com"])
+}
+
+@Test(arguments: ["<html>Indexer failure</html>", "<nzb><file/></nzb>"])
+func unusableNZBIsSkippedBeforeSubmissionOrExport(badNZB: String) async throws {
+    let validNZB = #"<nzb><file><segments><segment number="1" bytes="1">fixture@example.invalid</segment></segments></file></nzb>"#
+    let link = try NZBLink("nzblnk:?h=fixture&t=Fixture")
+    for exporting in [false, true] {
+        let transport = SearchTransport([
+            #"{"data":{"content":[{"id":"test-id"}]},"error":false}"#,
+            badNZB, "<a href='/nzb:fixture/'>NZB</a>", validNZB
+        ])
+        let resolver = NZBResolver(transport: transport)
+        let file = if exporting { try await resolver.fileForExport(link) }
+                   else { try await resolver.fileForSubmission(link) }
+        #expect(file.data == Data(validNZB.utf8))
+        #expect(await transport.requests().map { $0.url?.host } ==
+                ["nzbindex.com", "nzbindex.com", "www.nzbking.com", "www.nzbking.com"])
+    }
 }
 
 @Test func searchingWithAllPublicIndexersDisabledMakesNoRequests() async throws {

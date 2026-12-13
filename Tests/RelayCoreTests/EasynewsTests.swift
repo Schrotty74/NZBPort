@@ -61,7 +61,7 @@ private let searchResponse = """
 }
 
 @Test func easynewsCanExportAnNZBWithTheOriginalLinkMetadata() async throws {
-    let transport = EasynewsTestTransport([(200, searchResponse), (200, "<nzb><file/></nzb>")])
+    let transport = EasynewsTestTransport([(200, searchResponse), (200, #"<nzb><file><segments><segment number="1" bytes="1">fixture@example.invalid</segment></segments></file></nzb>"#)])
     let easynews = try #require(EasynewsClient(username: "user", password: "secret", transport: transport))
     var preferences = IndexerPreferences()
     for _ in preferences.order.dropFirst() { preferences.move(.easynews, by: -1) }
@@ -165,7 +165,7 @@ private final class ChallengeSender: NSObject, URLAuthenticationChallengeSender 
 }
 
 @Test func indexerTestUsesTheBuiltInEasynewsSearchAndValidatesTheFile() async throws {
-    let transport = EasynewsTestTransport([(200, searchResponse), (200, "<nzb><file/></nzb>")])
+    let transport = EasynewsTestTransport([(200, searchResponse), (200, "<nzb><file><segments><segment number=\"1\" bytes=\"1\">fixture@example.invalid</segment></segments></file></nzb>")])
     try await IndexerConnectionTest.run(.easynews, link: "", username: "fixture-user",
                                         password: "fixture-secret", transport: transport)
     let requests = await transport.requests
@@ -178,7 +178,7 @@ private final class ChallengeSender: NSObject, URLAuthenticationChallengeSender 
     let result = """
         <rss><channel><item><title>Test Release</title><guid>\(id)</guid></item></channel></rss>
         """
-    let transport = EasynewsTestTransport([(200, result), (200, "<nzb><file/></nzb>")])
+    let transport = EasynewsTestTransport([(200, result), (200, "<nzb><file><segments><segment number=\"1\" bytes=\"1\">fixture@example.invalid</segment></segments></file></nzb>")])
     try await IndexerConnectionTest.run(.newzBay, link: "nzblnk:?h=fixture&t=Test+Release",
                                         apiKey: " test-key ", transport: transport)
     let requests = await transport.requests
@@ -197,7 +197,7 @@ private final class ChallengeSender: NSObject, URLAuthenticationChallengeSender 
 
 @Test func indexerTestForPublicProviderDownloadsTheNZBWithoutSABnzbd() async throws {
     let transport = EasynewsTestTransport([
-        (200, #"{"data":{"content":[{"id":"fixture"}]},"error":false}"#), (200, "<nzb><file/></nzb>")
+        (200, #"{"data":{"content":[{"id":"fixture"}]},"error":false}"#), (200, "<nzb><file><segments><segment number=\"1\" bytes=\"1\">fixture@example.invalid</segment></segments></file></nzb>")
     ])
     try await IndexerConnectionTest.run(.nzbIndex, link: "nzblnk:?h=fixture&t=Test+Release", transport: transport)
     #expect(await transport.requests.compactMap { $0.url?.path } == ["/api/search", "/api/download/fixture.nzb"])

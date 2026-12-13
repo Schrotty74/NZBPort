@@ -41,10 +41,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             self?.model.notice = Notice(text: "Autostart konnte nicht geändert werden: \(error.localizedDescription)", isError: true)
             self?.showWindow()
         }
+        model.closeAfterSuccess = { [weak self] in self?.window?.close() }
+        model.hideAutomaticLinkWindow = { [weak self] in
+            self?.window?.orderOut(nil)
+            self?.model.monitor.setVisible(false)
+        }
+        model.showSubmissionWindow = { [weak self] in self?.showWindow() }
         model.monitor.installNotificationDelegate()
         model.downloadFolder.onFiles = { [weak self] files in
-            self?.model.receiveDownloadedFiles(files)
-            self?.showWindow()
+            guard let self else { return }
+            if !self.model.automaticLinkWindowHidden { self.showWindow() }
+            self.model.receiveDownloadedFiles(files)
         }
         model.downloadFolder.onError = { [weak self] in
             self?.model.notice = Notice(text: "Der ausgewählte Downloadordner konnte nicht gelesen werden.", isError: true)
@@ -53,7 +60,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         model.refreshHandlerRegistration()
         Task { await model.refreshCategoriesAtStartup(launchedAtLogin: launchedAtLogin) }
         if !launchedAtLogin { showWindow() }
-        model.closeAfterSuccess = { [weak self] in self?.window?.close() }
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
@@ -61,7 +67,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
-        showWindow()
+        if !model.automaticLinkWindowHidden { showWindow() }
         model.receive(urls)
     }
 

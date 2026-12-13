@@ -4,6 +4,7 @@ public struct NZBFile: Sendable, Identifiable {
     public let id: UUID
     public let title: String
     public let data: Data
+    let hasArticles: Bool
 
     public init(url: URL) throws {
         let scoped = url.startAccessingSecurityScopedResource()
@@ -33,6 +34,7 @@ public struct NZBFile: Sendable, Identifiable {
         parser.shouldResolveExternalEntities = false
         guard parser.parse(), validator.rootIsNZB, !requiresFiles || validator.hasFile else { throw RelayError.message("The NZB file is invalid.") }
         self.id = UUID(); self.title = String(safeName.dropLast(4)); self.data = data
+        self.hasArticles = validator.hasArticles
     }
 
     private static func containsEntityDeclaration(_ data: Data) -> Bool {
@@ -56,16 +58,39 @@ public struct NZBFile: Sendable, Identifiable {
 private final class NZBXMLValidator: NSObject, XMLParserDelegate {
     private(set) var rootIsNZB = false
     private(set) var hasFile = false
-    private var sawRootElement = false
+    private(set) var hasArticles = false
+    private var elements: [String] = []
+    private var article = ""
 
     func parser(_ parser: XMLParser, didStartElement elementName: String, namespaceURI: String?, qualifiedName qName: String?, attributes attributeDict: [String : String] = [:]) {
-        if sawRootElement {
-            if elementName == "file" || elementName.hasSuffix(":file") { hasFile = true }
-            return
+        guard !hasArticles else { return }
+        let name = elementName.split(separator: ":").last ?? ""
+        elements.append(String(name))
+        if elements.count == 1 {
+            rootIsNZB = name == "nzb"
+            if !rootIsNZB { parser.abortParsing() }
+        } else if name == "file" {
+            hasFile = true
+        } else if !hasArticles, elements == ["nzb", "file", "segments", "segment"] {
+            article = ""
         }
-        sawRootElement = true
-        rootIsNZB = elementName == "nzb" || elementName.hasSuffix(":nzb")
-        if !rootIsNZB { parser.abortParsing() }
+    }
+
+    func parser(_ parser: XMLParser, foundCharacters string: String) {
+        if !hasArticles, elements == ["nzb", "file", "segments", "segment"] { article += string }
+    }
+
+    func parser(_ parser: XMLParser, foundCDATA data: Data) {
+        self.parser(parser, foundCharacters: String(decoding: data, as: UTF8.self))
+    }
+
+    func parser(_ parser: XMLParser, didEndElement elementName: String, namespaceURI: String?, qualifiedName qName: String?) {
+        guard !hasArticles else { return }
+        if elements == ["nzb", "file", "segments", "segment"],
+           !article.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            hasArticles = true
+        }
+        _ = elements.popLast()
     }
 
     func parser(_ parser: XMLParser, foundInternalEntityDeclarationWithName name: String, value: String?) {

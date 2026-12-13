@@ -89,6 +89,7 @@ final class AppModel {
     private(set) var busy = false
     private(set) var sending = false
     private(set) var automaticallySending = false
+    private(set) var automaticLinkWindowHidden = false
     private(set) var exporting = false
     private(set) var exportFile: NZBFile?
     var exportPresented = false
@@ -115,6 +116,8 @@ final class AppModel {
     private var savedEasynewsLogin: SettingsBackup.Connection.EasynewsLogin?
     @ObservationIgnored private(set) var task: Task<Void, Never>?
     @ObservationIgnored var closeAfterSuccess: (() -> Void)?
+    @ObservationIgnored var hideAutomaticLinkWindow: (() -> Void)?
+    @ObservationIgnored var showSubmissionWindow: (() -> Void)?
 
     init(defaults: UserDefaults = .standard, client: SABClient = SABClient(), resolverOverride: NZBResolver? = nil) {
         self.defaults = defaults
@@ -192,7 +195,10 @@ final class AppModel {
                 guard pending.count < 50 else { throw RelayError.message("Too many pending downloads.") }
                 let submission: DownloadSubmission = url.isFileURL ? .file(try NZBFile(url: url)) : .link(try NZBLink(url.absoluteString))
                 try enqueue(submission)
-            } catch { notice = Notice(error: error) }
+            } catch {
+                notice = Notice(error: error)
+                revealSubmissionWindowIfHidden()
+            }
         }
         advanceIfReady()
     }
@@ -212,7 +218,11 @@ final class AppModel {
     func receiveDownloadedFiles(_ files: [WatchedNZBFile]) {
         for file in files {
             do { try enqueue(.file(file.file, source: file.source)) }
-            catch { notice = Notice(error: error); break }
+            catch {
+                notice = Notice(error: error)
+                revealSubmissionWindowIfHidden()
+                break
+            }
         }
         advanceIfReady()
     }
@@ -263,6 +273,7 @@ final class AppModel {
         } else {
             screen = .settings
             notice = Notice(text: "Bitte zuerst die Verbindung zu SABnzbd einrichten.", isError: false)
+            revealSubmissionWindowIfHidden()
         }
     }
 
@@ -348,6 +359,8 @@ final class AppModel {
             busy = false
             if shouldSend, screen == .downloads, categoryRecognition.automaticallySends, let suggestedCategory {
                 performSend(category: suggestedCategory, allowDuplicate: false, automatic: true)
+            } else if forIncomingSubmission {
+                revealSubmissionWindowIfHidden()
             }
         }
     }
@@ -583,21 +596,40 @@ final class AppModel {
     }
 
     private func performSend(category: String, allowDuplicate: Bool, automatic: Bool = false) {
-        guard !busy, !exportPresented, !applyingSettings, let submission = current else { return }
+        guard !busy, !exportPresented, !applyingSettings, let submission = current else {
+            revealSubmissionWindowIfHidden()
+            return
+        }
         let connection: ServerConnection
         do { connection = try ServerConnection(address: savedAddress, apiKey: savedKey) }
-        catch { notice = Notice(error: error); return }
+        catch {
+            notice = Notice(error: error)
+            revealSubmissionWindowIfHidden()
+            return
+        }
         let fingerprint = submission.fingerprint(server: connection.endpoint)
         if !allowDuplicate, submissionLedger.contains(fingerprint) {
             duplicateCategory = category
+            revealSubmissionWindowIfHidden()
             return
         }
+        let hideForLink: Bool
+        if automatic, case .link = submission { hideForLink = true }
+        else { hideForLink = false }
         let options = SendOptions(priority: selectedPriority, addPaused: addPaused)
         busy = true
         sending = true
         automaticallySending = automatic
         progress = "NZB suchen …"
         notice = nil
+        if hideForLink {
+            confirmationTask?.cancel()
+            automaticSubmissionNotice = nil
+            automaticLinkWindowHidden = true
+            hideAutomaticLinkWindow?()
+        } else {
+            revealSubmissionWindowIfHidden()
+        }
         task = Task {
             do {
                 let ids: [String]
@@ -605,19 +637,14 @@ final class AppModel {
                 switch submission {
                 case .link(let link):
                     let resolver = searchResolver()
-                    let result = try await resolver.resolve(link) { [self] provider in
+                    let file = try await resolver.fileForSubmission(link) { [self] provider in
                         await self.showSearchProvider(provider)
                     }
                     try Task.checkCancellation()
                     progress = "An SABnzbd senden …"
                     submissionLedger.record(fingerprint)
-                    switch result {
-                    case .file(let file):
-                        ids = try await client.send(file, category: category, connection: connection, options: options,
-                                                    title: link.title, password: link.password)
-                    case .url(let download):
-                        ids = try await client.send(link, download: download, category: category, connection: connection, options: options)
-                    }
+                    ids = try await client.send(file, category: category, connection: connection, options: options,
+                                                title: link.title, password: link.password)
                 case .file(let file, let source):
                     progress = "An SABnzbd senden …"
                     submissionLedger.record(fingerprint)
@@ -635,9 +662,14 @@ final class AppModel {
                 sending = false
                 automaticallySending = false
                 current = nil
-                if automatic { confirmAutomaticSubmission(to: category, closeWhenIdle: !cleanupFailed && pending.isEmpty) }
+                if automatic && !hideForLink {
+                    confirmAutomaticSubmission(to: category, closeWhenIdle: !cleanupFailed && pending.isEmpty)
+                }
                 if !pending.isEmpty { advance() }
-                else if !automatic, !cleanupFailed { closeAfterSuccess?() }
+                else {
+                    automaticLinkWindowHidden = false
+                    if !automatic, !cleanupFailed { closeAfterSuccess?() }
+                }
                 if cleanupFailed {
                     notice = Notice(text: "An SABnzbd gesendet. Die NZB-Datei konnte nicht in den Papierkorb gelegt werden.", isError: true)
                 }
@@ -646,8 +678,15 @@ final class AppModel {
                 sending = false
                 automaticallySending = false
                 notice = Notice(error: error)
+                revealSubmissionWindowIfHidden()
             }
         }
+    }
+
+    private func revealSubmissionWindowIfHidden() {
+        guard automaticLinkWindowHidden else { return }
+        automaticLinkWindowHidden = false
+        showSubmissionWindow?()
     }
 
     private func confirmAutomaticSubmission(to category: String, closeWhenIdle: Bool) {

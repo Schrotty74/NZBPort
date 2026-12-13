@@ -16,7 +16,7 @@ public struct CategoryRecognition: Codable, Equatable, Sendable {
         private static let completePattern = #"(?:^|[^\p{L}\p{N}])complete(?=$|[^\p{L}\p{N}])"#
         private static let gamePattern = #"(?:^|[^a-z0-9])(?:ps[345]|psvita|xbox(?:[ ._-]+(?:360|one|series[ ._-]*[xs]))?|nintendo[ ._-]+switch|pc[ ._-]+game|fitgirl|dodi[ ._-]+repack|tenoke|skidrow|razor1911|flt|gog|early[ ._-]+access)(?=$|[^a-z0-9])|(?:^|[ ._-])(?:elamigos|tinyhell|rune|doge|voices38)\s*$"#
         private static let seriesPattern = #"(?:^|[^a-z0-9])(?:s[0-9]{1,3}(?:e[0-9]{1,3})*|[0-9]{1,2}x[0-9]{2,3})(?=$|[^a-z0-9])"#
-        private static let moviePattern = #"(?:^|[^a-z0-9])(?:blu[ ._-]?ray|b[dr]rip|bdr|web(?:[ ._-]?(?:dl|rip))?|remux|hdtv|dvd[ ._-]?rip|uhd[ ._-]?blu[ ._-]?ray)(?=$|[^a-z0-9])"#
+        private static let moviePattern = #"(?:^|[^a-z0-9])(?:blu[ ._-]?ray|b[dr]rip|bdr|web(?:[ ._-]?(?:dl|rip))?|remux|hdtv|dvd[ ._-]?rip|uhd[ ._-]?(?:bd|blu[ ._-]?ray))(?=$|[^a-z0-9])"#
     }
 
     public struct Rule: Codable, Equatable, Identifiable, Sendable {

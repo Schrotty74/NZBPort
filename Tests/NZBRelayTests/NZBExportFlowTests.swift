@@ -10,7 +10,7 @@ private actor ExportFlowTransport: HTTPTransport {
         if request.url?.path == "/api/search" {
             return HTTPResult(data: Data(#"{"data":{"content":[{"id":"synthetic"}]},"error":false}"#.utf8), status: 200)
         }
-        return HTTPResult(data: Data("<nzb><file/></nzb>".utf8), status: 200)
+        return HTTPResult(data: Data("<nzb><file><segments><segment number=\"1\" bytes=\"1\">fixture@example.invalid</segment></segments></file></nzb>".utf8), status: 200)
     }
 }
 
@@ -31,7 +31,7 @@ private struct FailingExportProvider: NZBSearchProvider {
     model.prepareExport()
     await model.task?.value
     #expect(model.exportPresented && !model.busy && !model.exporting)
-    #expect(model.exportFile?.data == Data("<nzb><file/></nzb>".utf8))
+    #expect(model.exportFile?.data == Data("<nzb><file><segments><segment number=\"1\" bytes=\"1\">fixture@example.invalid</segment></segments></file></nzb>".utf8))
     #expect(model.current?.id == id)
     #expect(await sab.requests == 0)
     model.completeExport(.success(URL(fileURLWithPath: "/synthetic/Release.nzb")))

@@ -32,7 +32,7 @@ private func passwordMetadata(in data: Data) throws -> [String] {
 }
 
 @Test func exportsPublicNZBWithSafeTitleAndPasswordFilename() async throws {
-    let transport = ExportTransport([indexResult(), HTTPResult(data: Data("<nzb><file/></nzb>".utf8), status: 200)])
+    let transport = ExportTransport([indexResult(), HTTPResult(data: Data("<nzb><file><segments><segment number=\"1\" bytes=\"1\">fixture@example.invalid</segment></segments></file></nzb>".utf8), status: 200)])
     let link = try NZBLink("nzblnk:?h=fixture&t=Show%2FEpisode&p=archive%2Fkey%26%22")
     let file = try await NZBResolver(transport: transport).fileForExport(link)
     #expect(file.title == "Show_Episode")
@@ -58,7 +58,7 @@ private func passwordMetadata(in data: Data) throws -> [String] {
 }
 
 @Test func exportWithoutPasswordPreservesOriginalNZBBytes() throws {
-    let original = Data("<nzb><file/></nzb>".utf8)
+    let original = Data("<nzb><file><segments><segment number=\"1\" bytes=\"1\">fixture@example.invalid</segment></segments></file></nzb>".utf8)
     let file = try NZBExport.file(data: original, title: "Release", password: nil)
     #expect(file.data == original)
 }
@@ -94,7 +94,7 @@ private func passwordMetadata(in data: Data) throws -> [String] {
         HTTPResult(data: Data("<html></html>".utf8), status: 200),
         HTTPResult(data: Data("<html></html>".utf8), status: 200),
         HTTPResult(data: Data(rss.utf8), status: 200),
-        HTTPResult(data: Data("<nzb><file/></nzb>".utf8), status: 200)
+        HTTPResult(data: Data("<nzb><file><segments><segment number=\"1\" bytes=\"1\">fixture@example.invalid</segment></segments></file></nzb>".utf8), status: 200)
     ])
     let client = NewznabClient(apiKey: apiKey, service: .newzBay, transport: transport)
     let resolver = NZBResolver(transport: transport, newznabClients: [client])

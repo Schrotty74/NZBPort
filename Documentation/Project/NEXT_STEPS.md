@@ -1,12 +1,14 @@
 # Nächste Schritte – NZBPort
 
-Stand: 26. November 2026. Testversion 0.2.9, Build 13, ergänzt Easynews, einzelne Suchdienst-Tests und die kompakteren Verbindungseinstellungen. Diese Liste ist keine automatische Beauftragung zusätzlicher Arbeit.
+Stand: 13. Dezember 2026. Version 1.0, Build 15. Diese Liste ist keine automatische Beauftragung zusätzlicher Arbeit.
 
 ## Noch nicht gesondert bestätigte Bedienungsfälle
 
+- Die Fensterreaktion bei automatischen NZBlnk-Übergaben im normalen Betrieb bestätigen. Ausblenden, Fehler und Wechsel zur manuellen Auswahl wurden automatisiert mit simulierten Antworten geprüft.
+
 - Der Nutzer bestätigte Easynews einschließlich automatischer Übergabe sowie die Bedienung von „Suchdienst testen“. Live-Tests der übrigen Suchdienste stehen aus. Die kompakteren Verbindungseinstellungen wurden bei Mindestbreite im Hintergrund gemessen. Der Nutzer bestätigte die kompaktere Suchdienstliste in der laufenden lokalen App.
 
-- Die automatische Kategoriezuordnung mit eigenen SABnzbd-Kategorien im normalen Betrieb bestätigen. Der automatische Versand und die manuelle Auswahl wurden mit simulierten Antworten geprüft. Beim separaten iPhone-Userscript 0.1.3 steht die Prüfung auf dem Gerät aus.
+- Die automatische Kategoriezuordnung mit eigenen SABnzbd-Kategorien im normalen Betrieb bestätigen. Der automatische Versand und die manuelle Auswahl wurden mit simulierten Antworten geprüft. Beim iPhone-Userscript 0.1.4 steht die Prüfung in Safari aus. Dazu gehören die Weitersuche nach einem fehlgeschlagenen Abruf und die Erkennung von `UHDBD`.
 
 - Die Scrollkante von Build 11 unter macOS 27 bei passendem Anlass im Hintergrund prüfen. Kopf- und Fußleiste verwenden `safeAreaBar`. Eine Sichtprüfung dieser Fassung steht aus. Die Darstellung mit „Ränder anzeigen“ ist ebenfalls noch separat zu bestätigen. Die bestätigte Ziehgeste und den geprüften Aktualisieren-Button auf „Deine Kategorien“ nur bei einem konkreten neuen Fehler erneut prüfen.
 - Beim Import der Einstellungen ist noch offen, ob macOS das Anmeldeobjekt wie vorgesehen wiederherstellt. Der Nutzer hat Export, Zurücksetzen und Import bereits ausprobiert.
@@ -24,6 +26,12 @@ Stand: 26. November 2026. Testversion 0.2.9, Build 13, ergänzt Easynews, einzel
 - Die Zwei-Sekunden-Aktualisierung im normalen Betrieb bestätigen. Der bisherige Kategorien-Klappbereich in den Verbindungen ist durch die eigene Kategorienansicht ersetzt.
 - Echte Abschluss-/Fehlermeldungen mit erteilter macOS-Benachrichtigungsfreigabe beobachten, einschließlich geschlossenem Fenster bei weiterlaufender Menüleisten-App. Keine zusätzlichen Downloads oder künstlichen Fehler allein dafür auslösen.
 - Plattformkompatibilität auf macOS 26 und 27 getrennt bestätigen, bevor beide als praktisch getestet bezeichnet werden.
+
+## Später prüfen: Easynews im iPhone-Userscript
+
+Easynews als ein- und ausschaltbaren Suchdienst in die bestehende Reihenfolge aufnehmen. Für die Anmeldung sollen Benutzername und Passwort in den Script-Einstellungen hinterlegt werden. Suche und NZB-Abruf sollen direkt vom iPhone aus laufen. Bei einem Treffer übernimmt der bestehende Ablauf die Kategorieauswahl und die Übergabe an SABnzbd.
+
+Zuerst auf dem iPhone mit Safari und der Userscripts-Erweiterung prüfen, ob Anmeldung, Suche und NZB-Abruf funktionieren. Für diesen Test keinen Auftrag an SABnzbd senden. Die Umsetzung ist für später vorgemerkt.
 
 ## Planung: NZBPort als eigenständiger Usenet-Downloadmanager
 

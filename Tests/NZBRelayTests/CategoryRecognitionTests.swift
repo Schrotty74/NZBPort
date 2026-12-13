@@ -14,6 +14,8 @@ import Testing
     ("Fixture.Early.Access", .games),
     ("Fixture-RUNE", .games),
     ("Fixture.2026.UHD.Blu-Ray", .movies),
+    ("Stirb.langsam.Jetzt.erst.recht.1995.4K.Remastered.German.EAC3.DL.1080p.DV.HDR.UHDBD.2HD.H265", .movies),
+    ("Fixture.S01E02.UHDBD", .series),
     ("Fixture.2026.1080p.WEBRip", .movies),
     ("Fixture.2026.1080p.REMUX", .movies),
     ("Fixture.1080p", .misc),
@@ -68,12 +70,9 @@ private actor RecognitionTransport: HTTPTransport {
             if !uploadSucceeds { throw URLError(.timedOut) }
             return success
         }
-        var form = URLComponents()
-        form.percentEncodedQuery = request.httpBody.flatMap { String(data: $0, encoding: .utf8) }
-        if form.queryItems?.contains(URLQueryItem(name: "mode", value: "addurl")) == true {
-            let category = try #require(form.queryItems?.first { $0.name == "cat" }?.value)
-            submittedCategories.append(category)
-            return success
+        if request.url?.path == "/api/download/synthetic.nzb" {
+            let nzb = #"<nzb><file><segments><segment number="1" bytes="1">fixture@example.invalid</segment></segments></file></nzb>"#
+            return HTTPResult(data: Data(nzb.utf8), status: 200)
         }
         return HTTPResult(data: Data(#"{"categories":["*","TV","Movies"]}"#.utf8), status: 200)
     }
@@ -81,9 +80,11 @@ private actor RecognitionTransport: HTTPTransport {
 
 private struct RecognitionSearchProvider: NZBSearchProvider {
     let name = "Synthetic"
+    var onResolve: @Sendable () async throws -> Void = {}
 
     func resolve(_ link: NZBLink) async throws -> URL {
-        try #require(URL(string: "https://nzbindex.com/api/download/synthetic.nzb"))
+        try await onResolve()
+        return try #require(URL(string: "https://nzbindex.com/api/download/synthetic.nzb"))
     }
 }
 
@@ -95,19 +96,62 @@ private struct RecognitionSearchProvider: NZBSearchProvider {
     defaults.set("synthetic-test-key", forKey: "sabAPIKey")
     let transport = RecognitionTransport()
     let model = AppModel(defaults: defaults, client: SABClient(transport: transport),
-                         resolverOverride: NZBResolver(providers: [RecognitionSearchProvider()]))
+                         resolverOverride: NZBResolver(providers: [RecognitionSearchProvider()], transport: transport))
     model.categoryRecognition.automaticallySends = true
     model.categoryRecognition[.movies] = "Movies"
     model.categoryRecognition.rules = [.init(pattern: "fixture movie", category: "TV")]
     let match = try #require(URL(string: "nzblnk:?h=first&t=Fixture.Movie.BluRay"))
     let unmatched = try #require(URL(string: "nzblnk:?h=second&t=Fixture.Other"))
 
+    var windowEvents: [String] = []
+    model.hideAutomaticLinkWindow = { windowEvents.append("hide") }
+    model.showSubmissionWindow = { windowEvents.append("show") }
     model.receive([match, unmatched])
     await model.task?.value
     await model.task?.value
     await model.task?.value
     #expect(await transport.submittedCategories == ["TV"])
     #expect(model.current?.title == "Fixture.Other" && model.screen == .downloads && !model.busy)
+    #expect(windowEvents == ["hide", "show"])
+    #expect(model.automaticSubmissionNotice == nil)
+}
+
+private enum LinkOutcome: CaseIterable, Sendable { case success, searchFailure, submissionFailure }
+
+@MainActor @Test(arguments: LinkOutcome.allCases)
+private func automaticLinkHidesBeforeSearchingAndShowsFailures(outcome: LinkOutcome) async throws {
+    let domain = "NZBPort.Recognition." + UUID().uuidString
+    let defaults = try #require(UserDefaults(suiteName: domain))
+    defer { defaults.removePersistentDomain(forName: domain) }
+    defaults.set("https://sab.example.invalid/api", forKey: "serverAddress")
+    defaults.set("synthetic-test-key", forKey: "sabAPIKey")
+    var windowEvents: [String] = []
+    let provider = RecognitionSearchProvider(onResolve: { @MainActor in
+        #expect(windowEvents == ["hide"])
+        if outcome == .searchFailure { throw URLError(.badServerResponse) }
+    })
+    let transport = RecognitionTransport(uploadSucceeds: outcome != .submissionFailure)
+    let model = AppModel(defaults: defaults, client: SABClient(transport: transport),
+                         resolverOverride: NZBResolver(providers: [provider], transport: transport))
+    model.categoryRecognition[.series] = "TV"
+    model.categoryRecognition.automaticallySends = true
+    model.hideAutomaticLinkWindow = { windowEvents.append("hide") }
+    model.showSubmissionWindow = { windowEvents.append("show") }
+    model.closeAfterSuccess = { windowEvents.append("close on success") }
+
+    model.receive([try #require(URL(string: "nzblnk:?h=fixture&t=Fixture.S02E01"))])
+    await model.task?.value
+    await model.task?.value
+    #expect(model.automaticSubmissionNotice == nil)
+    #expect(!model.automaticLinkWindowHidden)
+    #expect(await transport.submittedCategories == (outcome == .searchFailure ? [] : ["TV"]))
+    if outcome == .success {
+        #expect(windowEvents == ["hide"])
+        #expect(model.current == nil && model.notice == nil)
+    } else {
+        #expect(windowEvents == ["hide", "show"])
+        #expect(model.current != nil && model.notice?.isError == true)
+    }
 }
 
 @MainActor @Test(arguments: [true, false])

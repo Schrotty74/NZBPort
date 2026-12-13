@@ -14,21 +14,21 @@
 
 - **Kategorien abrufen:** NZBPort lädt die aktuellen SABnzbd-Kategorien beim Start, beim Öffnen eines Auftrags und auf Wunsch auch manuell. Der Abruf beim Start läuft im Hintergrund.
 - **Kategorie finden:** Filtere die Kategoriebuttons vor der Übergabe nach Namen.
-- **Automatische Kategoriezuordnung:** Unter **Kategorien** ordnest du Serien, Spielen, Filmen und sonstigen Titeln SABnzbd-Kategorien zu. Die erste passende eigene Titelregel mit verfügbarem Ziel hat Vorrang. Sonst prüft NZBPort die Kennungen im Releasetitel. Das eigenständige Wort „Complete“ zählt auch ohne Episodennummer als Serienmerkmal. Bei NZBlnk-Links dient der Titel als Grundlage, bei NZB-Dateien der Dateiname.
+- **Automatische Kategoriezuordnung:** Unter **Kategorien** ordnest du Serien, Spielen, Filmen und sonstigen Titeln SABnzbd-Kategorien zu. Die erste passende eigene Titelregel mit verfügbarem Ziel hat Vorrang. Sonst prüft NZBPort die Kennungen im Releasetitel. Das eigenständige Wort „Complete“ zählt auch ohne Episodennummer als Serienmerkmal. `UHDBD` zählt als Filmmerkmal. Bei NZBlnk-Links dient der Titel als Grundlage, bei NZB-Dateien der Dateiname.
 - **Automatisch erkennen und senden:** Aktiviere den Modus unter **Kategorien**. Ist eine passende Kategorie sichtbar und verfügbar, sendet NZBPort direkt. Ohne passende Zuordnung öffnet sich die Kategorieauswahl. Bei ausgeschaltetem automatischem Versand markiert NZBPort die passende Kategorie als Empfehlung.
 - **Kategorie anlegen:** Auf der eigenen Seite **Kategorien** kannst du eine Kategorie in SABnzbd anlegen.
 - **Kategorie löschen:** Das Löschen einer vorhandenen Kategorie in SABnzbd musst du bestätigen. Die Standardkategorie ist geschützt. Dabei ändert sich die Kategorienkonfiguration; wartende Aufträge und bereits geladene Dateien bleiben erhalten.
 - **Lokale Kategorieeinstellungen:** Auf der Seite **Kategorien** kannst du Kategorien ausblenden oder wieder einblenden und Favoriten anheften und sortieren. Diese Änderungen gelten nur in NZBPort. Neue Kategorien von SABnzbd erscheinen automatisch.
 - **Priorität:** Wähle vor der Übergabe Niedrig, Normal, Hoch oder Sofort. Mit **Pausiert hinzufügen** legst du einen Auftrag an, ohne ihn zu starten.
 - **Titel und Archivpasswort:** NZBPort übergibt den Titel und ein im NZBlnk-Link enthaltenes Archivpasswort zusammen mit der gewählten Kategorie an SABnzbd.
-- **Rückmeldung zur Übergabe:** Sobald SABnzbd einen automatisch gesendeten Auftrag annimmt, zeigt NZBPort die Zielkategorie drei Sekunden lang an. Die App zeigt den nächsten Eingang oder schließt das Fenster. Fehler bei der Verbindung oder Übergabe bleiben sichtbar.
+- **Rückmeldung zur Übergabe:** Automatische NZBlnk-Übergaben laufen im Hintergrund. Bei einem Fehler oder einer notwendigen Entscheidung erscheint das Fenster wieder. Bei automatisch übergebenen NZB-Dateien zeigt NZBPort die Zielkategorie drei Sekunden lang an.
 - **Duplikatwarnung:** Bei erkannten Wiederholungen innerhalb von zehn Minuten bittet NZBPort um Bestätigung, auch nach einer unklaren Übertragung. Für die Prüfung bleiben nur Hashes und Zeitstempel im Arbeitsspeicher. Wenn unklar ist, ob SABnzbd den Auftrag angenommen hat, prüfe vor einem neuen Versuch die Warteschlange.
 
 ## Suchdienste
 
 - **Suchreihenfolge:** Unter **Einstellungen → Verbindung → Suchdienste** änderst du die Reihenfolge mit Pfeilen und schaltest Dienste einzeln ein oder aus. Die Reihenfolge gilt beim Senden von Links und beim Speichern ihrer NZB-Dateien. NZBPort überspringt deaktivierte Dienste und Dienste ohne die benötigten Zugangsdaten.
 - **Suchdienst testen.** Klicke in der Zeile des Anbieters auf **Testen**. Easynews hat eine eingebaute Testsuche. Für die anderen Anbieter fügst du einen Link ein, den der Dienst finden kann. NZBPort lädt und prüft die NZB. Der Test speichert die Eingaben nicht und sendet keinen Auftrag an SABnzbd.
-- **Suchergebnisse:** Der erste gültige Treffer beendet die Suche. Bei Fehlern, unpassenden Titeln oder mehrdeutigen API-Treffern sucht NZBPort beim nächsten Dienst weiter.
+- **Suchergebnisse:** Kann NZBPort einen Treffer nicht abrufen oder ist die NZB ungültig, sucht die App beim nächsten Dienst weiter. Das gilt auch für unpassende Titel und mehrdeutige API-Treffer.
 
 | Standardposition | Anbieter | Zugangsdaten |
 | --- | --- | --- |
@@ -85,7 +85,7 @@
 2. NZBPort liest Suchkennung (`h`), Titel (`t`), optionales Passwort (`p`) und wiederholte Gruppenfelder (`g`). Prozentkodierter Text wird unterstützt; abgekürzte `a.b.`-Gruppen werden für NZBIndex ausgeschrieben.
 3. Die App ruft die aktuellen SABnzbd-Kategorien ab und berücksichtigt deine lokal ausgeblendeten Kategorien. Über das Suchfeld kannst du die Kategoriebuttons nach Namen filtern.
 4. Nach der manuellen oder automatischen Kategorieauswahl sucht NZBPort bei den aktivierten Anbietern in der eingestellten Reihenfolge. Öffentliche Suchdienste und Easynews verwenden die Suchkennung. Newznab-Anbieter suchen nach dem Releasetitel.
-5. NZBPort übergibt die öffentliche Downloadadresse oder die von einem Indexer geladene NZB-Datei zusammen mit Titel, Kategorie und optionalem Archivpasswort an SABnzbd. SABnzbd lädt die Usenet-Artikel.
+5. NZBPort übergibt die geprüfte NZB-Datei zusammen mit Titel, Kategorie und optionalem Archivpasswort an SABnzbd. SABnzbd lädt die Usenet-Artikel.
 6. Nach einer bestätigten Übergabe schließt sich das Fenster oder der nächste wartende Link erscheint. Bei einem Fehler bleibt die Meldung sichtbar. Läuft eine Übergabe in ein Timeout, prüfe vor einem neuen Versuch die SABnzbd-Warteschlange, um doppelte Aufträge zu vermeiden.
 
 Mehrere unterschiedliche Trefferkennungen lehnt der NZBIndex-Provider ab; anschließend geht die Ausweichsuche weiter. Die HTML-Provider verwenden den ersten unterstützten Treffer ihrer Antwort. Suchtreffer garantieren weder Inhalt noch Verfügbarkeit. NZBPort verwaltet keine Usenet-Zugänge.

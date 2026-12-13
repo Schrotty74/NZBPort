@@ -2,7 +2,7 @@
 
 [English](README.md) · [Downloads](https://github.com/Schrotty74/NZBPort/releases)
 
-> Aktuelle Testversion: **0.2.9**. [DMG oder ZIP herunterladen](https://github.com/Schrotty74/NZBPort/releases/tag/v0.2.9).
+> Aktuelle Version: **1.0**. [DMG oder ZIP herunterladen](https://github.com/Schrotty74/NZBPort/releases/tag/v1.0).
 
 Zum separaten [iOS-Userscript](Userscripts/NZBPort.user.js) gibt es eine [deutsche Anleitung](Userscripts/README.de.md).
 
@@ -12,12 +12,12 @@ NZBPort ist eine macOS-Menüleisten-App, die `nzblnk:`-Links und NZB-Dateien öf
 
 - **NZBlnk-Links und NZB-Dateien öffnen**. NZB-Dateien lassen sich auch lokal speichern, einschließlich eines eventuell vorhandenen Link-Passworts.
 - **Downloadordner überwachen**. Neue NZB-Dateien verarbeiten und die Originale in den Papierkorb legen, sobald SABnzbd sie angenommen hat.
-- **Zehn Suchdienste zur Auswahl**, darunter Easynews. In den Verbindungseinstellungen kannst du sie einzeln testen, umsortieren und ein- oder ausschalten.
+- **Zehn Suchdienste zur Auswahl**, darunter Easynews. In den Verbindungseinstellungen kannst du sie testen, umsortieren und ein- oder ausschalten. Scheitert der Abruf oder ist die NZB ungültig, versucht NZBPort den nächsten aktiven Dienst.
 - **Kategorie erkennen und automatisch senden**. Serien, Spielen, Filmen und sonstigen Titeln SABnzbd-Kategorien zuordnen oder eigene Titelregeln anlegen. Gibt es keine verfügbare Zuordnung, öffnet sich die manuelle Auswahl.
 - **SABnzbd-Kategorien verwalten**. Kategorien in SABnzbd anlegen oder löschen. Favoriten und ausgeblendete Kategorien verwaltest du lokal in NZBPort.
 - **Priorität festlegen, Aufträge pausiert übergeben und wartende Links und Dateien verwalten**: Einträge vor der Übergabe ansehen und einzeln entfernen.
 - **Downloads im Blick behalten**: Fortschritt, Kategorien und Verlauf sehen, einzelne Aufträge oder die ganze Warteschlange pausieren und fortsetzen.
-- **SABnzbd-Status in der Menüleiste sehen** und macOS-Mitteilungen bei fertigen oder fehlgeschlagenen Downloads erhalten. Beim automatischen Versand bestätigt NZBPort die Zielkategorie kurz im Fenster.
+- **SABnzbd-Status in der Menüleiste sehen** und macOS-Mitteilungen bei fertigen oder fehlgeschlagenen Downloads erhalten. Automatische NZBlnk-Übergaben laufen im Hintergrund. Bei automatisch übergebenen NZB-Dateien erscheint kurz die Zielkategorie.
 - **Einstellungen sichern und wiederherstellen**. Die JSON-Sicherung enthält auch Titelregeln, die Suchreihenfolge und gespeicherte Zugangsdaten. Vor dem Wiederherstellen zeigt NZBPort die wichtigsten Angaben zur Sicherung.
 - **Bei der Anmeldung starten** und NZBPort direkt in der Menüleiste bereithalten.
 - **SABnzbd-Verbindung prüfen**. Änderst du Adresse oder API-Key, setzt NZBPort das Prüfergebnis zurück.

@@ -8,6 +8,6 @@ Open [NZBPort.user.js](https://raw.githubusercontent.com/Schrotty74/NZBPort/main
 
 - Tap an NZBlnk to look up the release. With category selection enabled, the script opens the menu after a match and sends the NZB to SABnzbd when you choose a category.
 - On NewzBay, select **Download → Send to SABnzbd**. The script uses your NewzBay sign-in in Safari. When automatic detection is on and a matching SABnzbd category is available, it sends the job directly. Otherwise, it opens the category menu.
-- In **Indexers**, you can change the search order and disable individual services. In **SABnzbd**, you can set custom title rules and target categories. Starting with 0.1.3, the script also recognizes the standalone word “Complete” as a TV series marker.
-- Choose **Save NZB file** to keep a local copy. The script checks that the response is an NZB file before saving it.
+- In **Indexers**, you can change the search order and disable individual services. In **SABnzbd**, you can set custom title rules and target categories. The standalone word “Complete” counts as a TV series marker, and `UHDBD` counts as a movie marker.
+- The script checks each NZB it retrieves and tries the next enabled indexer if the download fails or the NZB is invalid. Choose **Save NZB file** to keep a local copy.
 - Add API keys for Treasure Maps, NewzBay, NinjaCentral, DrunkenSlug, NZBFinder or Videothek in the settings. Videothek requires API access and approval for the tool. Exported settings include the API keys, so keep the backup private.
