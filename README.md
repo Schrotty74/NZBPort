@@ -4,7 +4,7 @@
 
 > Current release: **1.0**. [Download DMG or ZIP](https://github.com/Schrotty74/NZBPort/releases/tag/v1.0).
 
-The separate [iOS userscript](Userscripts/NZBPort.user.js) has its own [documentation](Userscripts/README.md).
+Download [iPhone userscript 0.1.4](https://github.com/Schrotty74/NZBPort/releases/download/v1.0/NZBPort.user.js) from the release. The [userscript guide](Userscripts/README.md) explains how to install it in Safari.
 
 NZBPort is a macOS menu bar app that opens `nzblnk:` links and NZB files and sends jobs to SABnzbd. Choose a category yourself or let NZBPort assign one from the release title. You can also save NZB files locally.
 
@@ -12,12 +12,12 @@ NZBPort is a macOS menu bar app that opens `nzblnk:` links and NZB files and sen
 
 - **Open NZBlnk links and NZB files**. Save NZBs locally with the original link password when included.
 - **Watch a download folder**. Pick up new NZB files and move the originals to the Trash after SABnzbd accepts them.
-- **Choose from ten search providers**, including Easynews. Reorder, enable and test them in Connection Settings. If an NZB cannot be fetched or validated, NZBPort tries the next enabled provider.
-- **Detect categories and send automatically**. Map series, games, movies and other titles to SABnzbd categories, or add your own title rules. If there is no available match, choose a category manually.
+- **Choose from ten search providers**, including Easynews. Reorder, enable and test them in Connection Settings. NZBPort checks the retrieved NZB before sending or saving it and tries the next enabled provider if the download or validation fails.
+- **Detect categories and send automatically**. Map series, games, movies and other titles to SABnzbd categories, or add your own title rules. `UHDBD` counts as a movie marker. When automatic sending is enabled and a category matches, NZBlnk submissions run in the background. If you need to choose a category or an error occurs, NZBPort opens its window.
 - **Manage SABnzbd categories**. Add or delete categories in SABnzbd, and pin favorites or hide categories locally in NZBPort.
 - **Set a priority, add jobs paused and manage waiting links and files** before sending. Remove individual waiting entries if needed.
 - **Check downloads** with progress, categories and recent history. Pause or resume one job or the whole queue.
-- **See SABnzbd status in the menu bar** and get macOS notifications when downloads finish or fail. Automatic NZBlnk submissions run in the background. Automatic NZB file submissions show a brief category confirmation.
+- **See SABnzbd status in the menu bar** and get macOS notifications when downloads finish or fail. Automatic NZB file submissions show a brief category confirmation.
 - **Back up and restore settings**. The JSON backup includes category rules, search preferences and saved credentials. Preview key settings before restoring or reset to defaults.
 - **Start at login** with NZBPort in the menu bar.
 - **Check the SABnzbd connection** with the current address and API key. Editing either field clears the previous result.
