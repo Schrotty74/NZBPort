@@ -2,6 +2,8 @@
 
 [Deutsch](README.de.md) · [User Guide (PDF)](docs/NZBPort-1.0-User-Guide-EN.pdf) · [Downloads](https://github.com/Schrotty74/NZBPort/releases)
 
+> **End of Life:** NZBPort is no longer in development.
+
 > Current release: **1.0**. [Download DMG or ZIP](https://github.com/Schrotty74/NZBPort/releases/tag/v1.0).
 
 Download [iPhone userscript 0.1.4](https://github.com/Schrotty74/NZBPort/releases/download/v1.0/NZBPort.user.js) from the release. The [userscript guide](Userscripts/README.md) explains how to install it in Safari.
